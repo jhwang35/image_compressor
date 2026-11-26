@@ -25,4 +25,39 @@ public class User {
     private Instant creationDate;
     private Instant lastUpdate;
 
+    protected User() {
+    }
+
+    public User(String email, String password) {
+        this.email = email;
+        this.password = password;
+    }
+
+    @PrePersist
+    private void onCreate() {
+        Instant now = Instant.now();
+        creationDate = now;
+        lastUpdate = now;
+    }
+
+    @PreUpdate
+    private void onUpdate() {
+        lastUpdate = Instant.now();
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public boolean isEnabled() {
+        return enabled;
+    }
 }
