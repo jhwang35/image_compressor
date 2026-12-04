@@ -1,27 +1,6 @@
 import { useState, type FormEvent } from 'react';
-
-interface LoginResponse {
-  token: string;
-  tokenType: string;
-  expiresAt: string;
-}
-
-function getErrorMessage(body: string): string {
-  if (!body) {
-    return 'We couldn’t sign you in. Check your details and try again.';
-  }
-
-  try {
-    const error = JSON.parse(body) as { message?: string; error?: string };
-    return (
-      error.message ??
-      error.error ??
-      'We couldn’t sign you in. Check your details and try again.'
-    );
-  } catch {
-    return 'We couldn’t sign you in. Check your details and try again.';
-  }
-}
+import { signIn, signOut } from './auth';
+import ImageUploadPage from './ImageUploadPage';
 
 function App() {
   const [email, setEmail] = useState('');
@@ -30,34 +9,18 @@ function App() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [signedInEmail, setSignedInEmail] = useState('');
+  const [authToken, setAuthToken] = useState('');
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorMessage('');
+
     setIsSubmitting(true);
 
     try {
-      const response = await fetch('/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: email.trim(), password }),
-      });
-
-      if (!response.ok) {
-        setErrorMessage(getErrorMessage(await response.text()));
-        return;
-      }
-
-      const result = (await response.json()) as LoginResponse;
-      if (!result.token || !result.tokenType) {
-        throw new Error('The server returned an invalid sign-in response.');
-      }
-
-      localStorage.setItem(
-        'image-compressor-token',
-        `${result.tokenType} ${result.token}`,
-      );
-      setSignedInEmail(email.trim());
+      const session = await signIn(email, password);
+      setAuthToken(session.token);
+      setSignedInEmail(session.email);
     } catch (error) {
       setErrorMessage(
         error instanceof Error
@@ -69,8 +32,9 @@ function App() {
     }
   }
 
-  function signOut() {
-    localStorage.removeItem('image-compressor-token');
+  function handleSignOut() {
+    signOut();
+    setAuthToken('');
     setSignedInEmail('');
     setPassword('');
   }
@@ -100,37 +64,17 @@ function App() {
 
         <div className="form-content">
           {signedInEmail ? (
-            <div className="success-state" role="status">
-              <span className="success-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none">
-                  <path
-                    d="m6 12 4 4 8-8"
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2"
-                  />
-                </svg>
-              </span>
-              <p className="eyebrow">YOU’RE IN</p>
-              <h1 id="welcome-heading">Welcome back.</h1>
-              <p className="form-description">
-                Signed in as <strong>{signedInEmail}</strong>. Your workspace is
-                ready.
-              </p>
-              <button className="text-button" onClick={signOut} type="button">
-                Sign in with another account
-              </button>
-            </div>
+            <ImageUploadPage
+              email={signedInEmail}
+              onSignOut={handleSignOut}
+              token={authToken}
+            />
           ) : (
             <>
-              <p className="eyebrow">YOUR IMAGE WORKSPACE</p>
-              <h1 id="welcome-heading">Good images.<br />Smaller files.</h1>
-              <p className="form-description">
-                Sign in to pick up where you left off.
-              </p>
+              <h1 id="welcome-heading">Login to begin.<br /></h1>
 
-              <form className="login-form" onSubmit={handleSubmit}>
+
+              <form className="login-form" noValidate onSubmit={handleSubmit}>
                 <label htmlFor="email">Email address</label>
                 <div className="input-wrap">
                   <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -262,14 +206,13 @@ function App() {
         <footer className="panel-footer">
           <span>© 2026 littlejpg</span>
           <span className="footer-dot" aria-hidden="true">·</span>
-          <span>Made for lighter moments</span>
         </footer>
       </section>
 
       <aside className="visual-panel" aria-label="Image compression preview">
         <div className="visual-topline">
           <span className="online-indicator" />
-          <span>LESS WEIGHT. MORE ROOM.</span>
+          <span>Compress by up to 50%.</span>
         </div>
 
         <div className="visual-center">
@@ -311,7 +254,7 @@ function App() {
             <div className="result-details">
               <div>
                 <span className="result-label">COMPRESSED</span>
-                <strong>Just as lovely.</strong>
+                <strong>smaller_costline.jpg</strong>
               </div>
               <span className="size-badge">−82%</span>
             </div>
@@ -319,12 +262,12 @@ function App() {
 
           <div className="floating-badge">
             <span className="badge-check" aria-hidden="true">✓</span>
-            <span><strong>2.4 MB</strong><small>saved in a snap</small></span>
+            <span><strong>2.4 MB</strong><small>saved</small></span>
           </div>
         </div>
 
         <div className="visual-bottom">
-          <p>Every pixel, in its<br />happy place.</p>
+
           <div className="visual-bottom-meta">
             <span>01 — 02</span>
             <span className="progress-track"><span /></span>
