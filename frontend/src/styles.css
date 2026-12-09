@@ -266,9 +266,14 @@ h1 {
   text-align: center;
 }
 
-.signup-note span {
+.signup-note a {
   color: #66794e;
   font-weight: 600;
+  text-decoration: none;
+}
+
+.signup-note a:hover {
+  text-decoration: underline;
 }
 
 .text-button {

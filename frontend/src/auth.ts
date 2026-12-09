@@ -1,10 +1,15 @@
 import { z } from 'zod';
-import { loginRequestSchema } from './definitions';
+import {
+  loginRequestSchema,
+  registrationRequestSchema,
+} from './definitions';
 import { routes } from './routes';
 
 const TOKEN_STORAGE_KEY = 'image-compressor-token';
 const signInFallbackMessage =
   'We couldn’t sign you in. Check your details and try again.';
+const registrationFallbackMessage =
+  'We couldn’t create your account. Check your details and try again.';
 
 const loginResponseSchema = z.object({
   token: z.string().min(1),
@@ -17,21 +22,54 @@ export interface AuthSession {
   token: string;
 }
 
-function getErrorMessage(body: string): string {
+function getErrorMessage(body: string, fallbackMessage: string): string {
   if (!body) {
-    return signInFallbackMessage;
+    return fallbackMessage;
   }
 
   try {
     const error = JSON.parse(body) as { message?: string; error?: string };
-    return error.message ?? error.error ?? signInFallbackMessage;
+    return error.message ?? error.error ?? fallbackMessage;
   } catch {
-    return signInFallbackMessage;
+    return fallbackMessage;
   }
 }
 
 export function authorizationHeaders(token: string): HeadersInit {
   return { Authorization: token };
+}
+
+export async function registerAccount(
+  email: string,
+  password: string,
+  confirmPassword: string,
+): Promise<void> {
+  const request = registrationRequestSchema.safeParse({
+    email,
+    password,
+    confirmPassword,
+  });
+
+  if (!request.success) {
+    throw new Error(
+      request.error.issues[0]?.message ?? 'Check your details and try again.',
+    );
+  }
+
+  const response = await fetch(routes.register.url, {
+    method: routes.register.method,
+    headers: routes.register.headers,
+    body: JSON.stringify({
+      email: request.data.email,
+      password: request.data.password,
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      getErrorMessage(await response.text(), registrationFallbackMessage),
+    );
+  }
 }
 
 export async function signIn(email: string, password: string): Promise<AuthSession> {
@@ -53,7 +91,7 @@ export async function signIn(email: string, password: string): Promise<AuthSessi
   });
 
   if (!response.ok) {
-    throw new Error(getErrorMessage(await response.text()));
+    throw new Error(getErrorMessage(await response.text(), signInFallbackMessage));
   }
 
   const result = loginResponseSchema.safeParse(await response.json());

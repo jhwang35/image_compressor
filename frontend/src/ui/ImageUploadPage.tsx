@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { authorizationHeaders } from './auth';
-import { imageProcessingRequestSchema } from './definitions';
-import { routes } from './routes';
+import { authorizationHeaders } from '../auth';
+import { imageProcessingRequestSchema } from '../definitions';
+import { routes } from '../routes';
 
 interface ImageUploadPageProps {
   email: string;

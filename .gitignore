@@ -42,3 +42,6 @@ node_modules/
 # Frontend build output
 frontend/dist/
 *.tsbuildinfo
+
+# Metals
+./metals

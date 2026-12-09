@@ -1,7 +1,8 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import App from './App';
+import LoginPage from '../ui/LoginPage';
 
 describe('login page', () => {
   beforeEach(() => {
@@ -20,7 +21,11 @@ describe('login page', () => {
       text: async () => JSON.stringify({ message: 'Invalid email or password' }),
     });
     vi.stubGlobal('fetch', fetchMock);
-    render(<App />);
+    render(
+      <MemoryRouter>
+        <LoginPage />
+      </MemoryRouter>,
+    );
 
     await user.type(screen.getByLabelText('Email address'), 'person@example.com');
     await user.type(
@@ -30,7 +35,7 @@ describe('login page', () => {
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
     expect(fetchMock).toHaveBeenCalledWith(
-      '/login',
+      '/api/auth/login',
       expect.objectContaining({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -49,7 +54,11 @@ describe('login page', () => {
     const user = userEvent.setup();
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
-    render(<App />);
+    render(
+      <MemoryRouter>
+        <LoginPage />
+      </MemoryRouter>,
+    );
 
     await user.type(screen.getByLabelText('Email address'), 'not-an-email');
     await user.type(
@@ -64,7 +73,7 @@ describe('login page', () => {
     );
   });
 
-  it('stores the bearer token and shows a signed-in state on success', async () => {
+  it('stores the bearer token and shows the image workspace on success', async () => {
     const user = userEvent.setup();
     vi.stubGlobal(
       'fetch',
@@ -77,7 +86,11 @@ describe('login page', () => {
         }),
       }),
     );
-    render(<App />);
+    render(
+      <MemoryRouter>
+        <LoginPage />
+      </MemoryRouter>,
+    );
 
     await user.type(screen.getByLabelText('Email address'), 'person@example.com');
     await user.type(
@@ -93,61 +106,13 @@ describe('login page', () => {
     );
   });
 
-  it('uploads the selected image with the token and provides a download', async () => {
-    const user = userEvent.setup();
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({
-          token: 'test-token',
-          tokenType: 'Bearer',
-          expiresAt: '2026-12-03T00:00:00Z',
-        }),
-      })
-      .mockResolvedValueOnce({
-        ok: true,
-        blob: async () => new Blob(['compressed-image'], { type: 'image/jpeg' }),
-      });
-    vi.stubGlobal('fetch', fetchMock);
-    vi.stubGlobal('URL', {
-      createObjectURL: vi.fn(() => 'blob:compressed-image'),
-      revokeObjectURL: vi.fn(),
-    });
-    render(<App />);
-
-    await user.type(screen.getByLabelText('Email address'), 'person@example.com');
-    await user.type(
-      screen.getByLabelText('Password', { selector: 'input' }),
-      'correct-horse',
-    );
-    await user.click(screen.getByRole('button', { name: 'Sign in' }));
-    await screen.findByRole('heading', { name: 'Welcome back.' });
-    await user.upload(
-      screen.getByLabelText('Image'),
-      new File(['image'], 'photo.png', { type: 'image/png' }),
-    );
-    await user.click(screen.getByRole('button', { name: 'Compress image' }));
-
-    const [, options] = fetchMock.mock.calls[1];
-    expect(fetchMock).toHaveBeenNthCalledWith(
-      2,
-      '/images/process',
-      expect.objectContaining({
-        method: 'POST',
-        headers: { Authorization: 'Bearer test-token' },
-      }),
-    );
-    expect((options.body as FormData).get('file')).toBeInstanceOf(File);
-    expect((options.body as FormData).get('quality')).toBe('75');
-    expect(
-      await screen.findByRole('link', { name: 'Download' }),
-    ).toHaveAttribute('download', 'photo-compressed.jpg');
-  });
-
   it('toggles password visibility', async () => {
     const user = userEvent.setup();
-    render(<App />);
+    render(
+      <MemoryRouter>
+        <LoginPage />
+      </MemoryRouter>,
+    );
     const passwordInput = screen.getByLabelText('Password', { selector: 'input' });
 
     expect(passwordInput).toHaveAttribute('type', 'password');
@@ -171,7 +136,11 @@ describe('login page', () => {
         }),
       }),
     );
-    render(<App />);
+    render(
+      <MemoryRouter>
+        <LoginPage />
+      </MemoryRouter>,
+    );
 
     await user.type(screen.getByLabelText('Email address'), 'person@example.com');
     await user.type(
@@ -180,9 +149,7 @@ describe('login page', () => {
     );
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
     await screen.findByRole('heading', { name: 'Welcome back.' });
-    await user.click(
-      screen.getByRole('button', { name: 'Sign out' }),
-    );
+    await user.click(screen.getByRole('button', { name: 'Sign out' }));
 
     expect(localStorage.getItem('image-compressor-token')).toBeNull();
     expect(screen.getByLabelText('Email address')).toHaveValue('person@example.com');

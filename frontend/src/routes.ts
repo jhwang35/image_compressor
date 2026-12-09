@@ -4,17 +4,17 @@ const jsonHeaders = {
 
 export const routes = {
   login: {
-    url: '/login',
+    url: '/api/auth/login',
     method: 'POST',
     headers: jsonHeaders,
   },
   register: {
-    url: '/register',
+    url: '/api/auth/register',
     method: 'POST',
     headers: jsonHeaders,
   },
   processImage: {
-    url: '/images/process',
+    url: '/api/images/process',
     method: 'POST',
   },
 } as const;
