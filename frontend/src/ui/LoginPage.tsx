@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { signIn, signOut } from '../auth';
-import ImageUploadPage from './ImageUploadPage';
+import { signIn } from '../lib/auth';
 
 function LoginPage() {
   const navigate = useNavigate();
@@ -10,8 +9,6 @@ function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-  const [signedInEmail, setSignedInEmail] = useState('');
-  const [authToken, setAuthToken] = useState('');
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -19,9 +16,8 @@ function LoginPage() {
     setIsSubmitting(true);
 
     try {
-      const session = await signIn(email, password);
-      setAuthToken(session.token);
-      setSignedInEmail(session.email);
+      await signIn(email, password);
+      navigate('/upload', { replace: true });
     } catch (error) {
       setErrorMessage(
         error instanceof Error
@@ -31,24 +27,6 @@ function LoginPage() {
     } finally {
       setIsSubmitting(false);
     }
-  }
-
-  function handleSignOut() {
-    signOut();
-    setAuthToken('');
-    setSignedInEmail('');
-    setPassword('');
-    navigate('/');
-  }
-
-  if (signedInEmail) {
-    return (
-      <ImageUploadPage
-        email={signedInEmail}
-        onSignOut={handleSignOut}
-        token={authToken}
-      />
-    );
   }
 
   return (

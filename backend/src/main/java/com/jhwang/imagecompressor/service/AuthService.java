@@ -1,6 +1,6 @@
 package com.jhwang.imagecompressor.service;
 
-import com.jhwang.imagecompressor.dto.AuthResponseDTO;
+import com.jhwang.imagecompressor.dto.AuthResponse;
 import com.jhwang.imagecompressor.dto.LoginRequest;
 import com.jhwang.imagecompressor.dto.RegisterRequest;
 import com.jhwang.imagecompressor.entity.User;
@@ -31,7 +31,7 @@ public class AuthService {
     }
 
     @Transactional
-    public AuthResponseDTO register(RegisterRequest request) {
+    public AuthResponse register(RegisterRequest request) {
         if (request == null) {
             throw new IllegalArgumentException("Registration details are required");
         }
@@ -50,14 +50,14 @@ public class AuthService {
     }
 
     @Transactional(readOnly = true)
-    public AuthResponseDTO login(LoginRequest request) {
+    public AuthResponse login(LoginRequest request) {
         if (request == null) {
             throw new BadCredentialsException("Invalid email or password");
         }
 
         String email;
         try {
-            email = normalizeEmail(request.getUsername());
+            email = normalizeEmail(request.getEmail());
         } catch (IllegalArgumentException exception) {
             throw new BadCredentialsException("Invalid email or password");
         }

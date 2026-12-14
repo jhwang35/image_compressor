@@ -1,14 +1,12 @@
 package com.jhwang.imagecompressor.controller;
 
-import com.jhwang.imagecompressor.dto.AuthResponseDTO;
+import com.jhwang.imagecompressor.dto.AuthResponse;
 import com.jhwang.imagecompressor.dto.LoginRequest;
 import com.jhwang.imagecompressor.dto.RegisterRequest;
 import com.jhwang.imagecompressor.service.AuthService;
 import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -21,12 +19,13 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public AuthResponseDTO register(@Valid @RequestBody RegisterRequest request) {
+    @ResponseStatus(HttpStatus.CREATED)
+    public AuthResponse register(@Valid @RequestBody RegisterRequest request) {
         return authService.register(request);
     }
 
     @PostMapping("/login")
-    public AuthResponseDTO login(@RequestBody LoginRequest request) {
+    public AuthResponse login(@RequestBody LoginRequest request) {
         return authService.login(request);
     }
 }

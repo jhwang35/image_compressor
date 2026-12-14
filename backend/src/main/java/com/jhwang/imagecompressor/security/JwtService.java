@@ -1,6 +1,6 @@
 package com.jhwang.imagecompressor.security;
 
-import com.jhwang.imagecompressor.dto.AuthResponseDTO;
+import com.jhwang.imagecompressor.dto.AuthResponse;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
@@ -22,7 +22,7 @@ public class JwtService {
         this.jwtEncoder = jwtEncoder;
     }
 
-    public AuthResponseDTO issueToken(String email) {
+    public AuthResponse issueToken(String email) {
         Instant issuedAt = Instant.now();
         Instant expiresAt = issuedAt.plus(TOKEN_LIFETIME);
         JwtClaimsSet claims = JwtClaimsSet.builder()
@@ -33,6 +33,6 @@ public class JwtService {
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
         String token = jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
 
-        return new AuthResponseDTO(token, "Bearer", expiresAt);
+        return new AuthResponse(token, "Bearer", expiresAt);
     }
 }

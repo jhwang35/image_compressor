@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+const MAX_FILE_SIZE_BYTES = 15 * 1024 * 1024;
+
+
 export const loginRequestSchema = z.object({
   username: z.string().trim().email('Enter a valid email address.'),
   password: z.string().min(6, 'Password must be at least 6 characters.'),
@@ -19,8 +22,13 @@ export const registrationRequestSchema = z.object({
 export type RegistrationRequest = z.infer<typeof registrationRequestSchema>;
 
 export const imageProcessingRequestSchema = z.object({
-  file: z.instanceof(File).refine((file) => file.size > 0, 'Choose an image file.'),
+  file: z.instanceof(File).refine((file) => file.size > 0, 'Choose an image file.')
+  .refine(
+      (file) => file.size <= MAX_FILE_SIZE_BYTES,
+      'Image must be 15 MiB or smaller.',
+    ),
   quality: z.number().int().min(0).max(100),
+  
 });
 
 export type ImageProcessingRequest = z.infer<

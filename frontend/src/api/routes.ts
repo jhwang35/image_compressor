@@ -17,4 +17,8 @@ export const routes = {
     url: '/api/images/process',
     method: 'POST',
   },
+  saveImage: {
+    url: '/api/images/save',
+    method: 'POST',
+  },
 } as const;

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { registerAccount } from '../auth';
+import { registerAccount } from '../lib/auth';
 
 function RegistrationPage() {
   const [email, setEmail] = useState('');

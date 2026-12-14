@@ -73,7 +73,7 @@ describe('login page', () => {
     );
   });
 
-  it('stores the bearer token and shows the image workspace on success', async () => {
+  it('stores the bearer token and email on success', async () => {
     const user = userEvent.setup();
     vi.stubGlobal(
       'fetch',
@@ -99,10 +99,11 @@ describe('login page', () => {
     );
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
 
-    expect(await screen.findByRole('heading', { name: 'Welcome back.' }))
-      .toBeInTheDocument();
     expect(localStorage.getItem('image-compressor-token')).toBe(
       'Bearer test-token',
+    );
+    expect(localStorage.getItem('image-compressor-email')).toBe(
+      'person@example.com',
     );
   });
 
@@ -120,39 +121,5 @@ describe('login page', () => {
     expect(passwordInput).toHaveAttribute('type', 'text');
     await user.click(screen.getByRole('button', { name: 'Hide password' }));
     expect(passwordInput).toHaveAttribute('type', 'password');
-  });
-
-  it('clears the stored token when signing out', async () => {
-    const user = userEvent.setup();
-    localStorage.setItem('image-compressor-token', 'Bearer old-token');
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => ({
-          token: 'test-token',
-          tokenType: 'Bearer',
-          expiresAt: '2026-12-03T00:00:00Z',
-        }),
-      }),
-    );
-    render(
-      <MemoryRouter>
-        <LoginPage />
-      </MemoryRouter>,
-    );
-
-    await user.type(screen.getByLabelText('Email address'), 'person@example.com');
-    await user.type(
-      screen.getByLabelText('Password', { selector: 'input' }),
-      'correct-horse',
-    );
-    await user.click(screen.getByRole('button', { name: 'Sign in' }));
-    await screen.findByRole('heading', { name: 'Welcome back.' });
-    await user.click(screen.getByRole('button', { name: 'Sign out' }));
-
-    expect(localStorage.getItem('image-compressor-token')).toBeNull();
-    expect(screen.getByLabelText('Email address')).toHaveValue('person@example.com');
-    expect(screen.getByLabelText('Password', { selector: 'input' })).toHaveValue('');
   });
 });

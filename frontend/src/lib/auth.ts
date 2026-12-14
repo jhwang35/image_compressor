@@ -2,10 +2,11 @@ import { z } from 'zod';
 import {
   loginRequestSchema,
   registrationRequestSchema,
-} from './definitions';
-import { routes } from './routes';
+} from '../definitions';
+import { routes } from '../api/routes';
 
 const TOKEN_STORAGE_KEY = 'image-compressor-token';
+const EMAIL_STORAGE_KEY = 'image-compressor-email';
 const signInFallbackMessage =
   'We couldn’t sign you in. Check your details and try again.';
 const registrationFallbackMessage =
@@ -37,6 +38,17 @@ function getErrorMessage(body: string, fallbackMessage: string): string {
 
 export function authorizationHeaders(token: string): HeadersInit {
   return { Authorization: token };
+}
+
+export function getAuthSession(): AuthSession | null {
+  const token = localStorage.getItem(TOKEN_STORAGE_KEY);
+  const email = localStorage.getItem(EMAIL_STORAGE_KEY);
+
+  if (!token || !email) {
+    return null;
+  }
+
+  return { email, token };
 }
 
 export async function registerAccount(
@@ -101,10 +113,12 @@ export async function signIn(email: string, password: string): Promise<AuthSessi
 
   const token = `${result.data.tokenType} ${result.data.token}`;
   localStorage.setItem(TOKEN_STORAGE_KEY, token);
+  localStorage.setItem(EMAIL_STORAGE_KEY, request.data.username);
 
   return { email: request.data.username, token };
 }
 
 export function signOut(): void {
   localStorage.removeItem(TOKEN_STORAGE_KEY);
+  localStorage.removeItem(EMAIL_STORAGE_KEY);
 }
