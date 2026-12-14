@@ -1,7 +1,7 @@
 package com.jhwang.imagecompressor.dto;
 
 
-public record ImageResponseDTO(
+public record ImageResponse(
         String fileName,
         String contentType,
         byte[] imageData,

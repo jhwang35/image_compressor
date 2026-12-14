@@ -21,15 +21,20 @@ public class Image {
     private String s3Key;
     private Instant creationDate;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false)
+    private User user;
+
     protected Image() {}
 
-    public Image(String fileName, String contentType, long originalSize, long compressedSize, int quality, String s3Key) {
+    public Image(String fileName, String contentType, long originalSize, long compressedSize, int quality, String s3Key, User user) {
         this.fileName = fileName;
         this.contentType = contentType;
         this.originalSize = originalSize;
         this.compressedSize = compressedSize;
         this.quality = quality;
         this.s3Key = s3Key;
+        this.user = user;
         this.creationDate = Instant.now();
     }
 
@@ -96,6 +101,14 @@ public class Image {
 
     public void setCreatedAt(Instant creationDate) {
         this.creationDate = creationDate;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
     }
 
 }
