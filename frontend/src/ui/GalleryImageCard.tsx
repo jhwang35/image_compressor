@@ -41,6 +41,7 @@ function GalleryImageCard({
       return;
     }
 
+    const previewButton = previewButtonRef.current;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     closeButtonRef.current?.focus();
@@ -58,8 +59,8 @@ function GalleryImageCard({
     return () => {
       document.removeEventListener('keydown', handlePreviewKeyDown);
       document.body.style.overflow = previousOverflow;
-      if (previewButtonRef.current?.isConnected) {
-        previewButtonRef.current.focus();
+      if (previewButton?.isConnected) {
+        previewButton.focus();
       }
     };
   }, [isPreviewOpen]);

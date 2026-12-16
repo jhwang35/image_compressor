@@ -104,16 +104,19 @@ curl -X POST http://localhost:8080/api/images/process \
 
 ## Testing
 
-Run backend tests from `backend`:
+Run backend lint and verification from `backend`:
 
 ```bash
-./mvnw test
+./mvnw checkstyle:check
+./mvnw verify
 ```
 
-Run frontend tests from `frontend`:
+Run frontend lint, tests, and build from `frontend`:
 
 ```bash
+npm run lint
 npm test
+npm run build
 ```
 
 ## Project structure

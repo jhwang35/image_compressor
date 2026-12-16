@@ -1,5 +1,3 @@
-import type { fetchSavedImageContent } from "./images";
-
 const jsonHeaders = {
   'Content-Type': 'application/json',
 };
