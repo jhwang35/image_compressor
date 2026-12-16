@@ -3,16 +3,18 @@ import {
   Navigate,
   Route,
   Routes,
+  useOutletContext,
   useNavigate,
 } from 'react-router-dom';
 import { getAuthSession, signOut } from './lib/auth';
-import AuthLayout from './ui/AuthLayout';
+import AuthLayout, { type AuthLayoutOutletContext } from './ui/AuthLayout';
 import ImageUploadPage from './ui/ImageUploadPage';
 import LoginPage from './ui/LoginPage';
 import RegistrationPage from './ui/RegistrationPage';
 
 function ProtectedUploadRoute() {
   const navigate = useNavigate();
+  const { onImageSaved } = useOutletContext<AuthLayoutOutletContext>();
   const session = getAuthSession();
 
   if (!session) {
@@ -22,6 +24,7 @@ function ProtectedUploadRoute() {
   return (
     <ImageUploadPage
       email={session.email}
+      onImageSaved={onImageSaved}
       onSignOut={() => {
         signOut();
         navigate('/', { replace: true });

@@ -86,7 +86,7 @@ export async function registerAccount(
 
 export async function signIn(email: string, password: string): Promise<AuthSession> {
   const request = loginRequestSchema.safeParse({
-    username: email,
+    email: email,
     password,
   });
 
@@ -113,9 +113,9 @@ export async function signIn(email: string, password: string): Promise<AuthSessi
 
   const token = `${result.data.tokenType} ${result.data.token}`;
   localStorage.setItem(TOKEN_STORAGE_KEY, token);
-  localStorage.setItem(EMAIL_STORAGE_KEY, request.data.username);
+  localStorage.setItem(EMAIL_STORAGE_KEY, request.data.email);
 
-  return { email: request.data.username, token };
+  return { email: request.data.email, token };
 }
 
 export function signOut(): void {

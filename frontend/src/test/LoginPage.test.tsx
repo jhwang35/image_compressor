@@ -40,7 +40,7 @@ describe('login page', () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          username: 'person@example.com',
+          email: 'person@example.com',
           password: 'correct-horse',
         }),
       }),
