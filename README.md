@@ -1,97 +1,128 @@
 # Image Compressor
 
-A Spring Boot service that compresses uploaded images into JPEG files. It includes a small browser interface and a REST endpoint for programmatic use.
+An image-compression service with a Spring Boot REST API and a React/Vite browser client.
 
 ## Features
 
-- Upload an image and download a compressed JPEG.
-- Choose JPEG quality from 0 to 100.
-- Browser UI served from `/`.
-- REST API under `/images`.
-- JPA entities for image metadata and users.
-- AWS S3 client configuration for image storage integration.
+- Register and sign in; protected API operations use bearer-token authentication.
+- Compress supported images with a quality setting from 0 to 100.
+- Return the original file when JPEG re-encoding would not reduce its size.
+- Save compressed JPEGs to a personal gallery, preview them full-size, download them, or delete them.
+- Store saved-image content in AWS S3 and metadata in a relational database.
+- Style the browser client with Tailwind CSS, with custom CSS for the decorative artwork.
 
 ## Requirements
 
 - Java 21
-- Maven, or the included Maven Wrapper
-- A database supported by the configured JDBC driver
+- Node.js and npm compatible with Vite 8
+- Docker Compose for the local PostgreSQL database
 - AWS credentials configured through the AWS SDK credential chain when S3 is used
 
 ## Getting started
 
-1. Clone the repository and enter the project directory.
-2. Provide the configuration values expected by `src/main/resources/application.properties`.
-3. Start the application:
+1. Create a root-level `.env` file with the values described under [Configuration](#configuration).
+2. Start PostgreSQL from the repository root:
 
    ```bash
+   docker compose up -d db
+   ```
+
+3. Start the backend in one terminal:
+
+   ```bash
+   cd backend
    ./mvnw spring-boot:run
    ```
 
    On Windows, use:
 
    ```powershell
+   cd backend
    .\mvnw.cmd spring-boot:run
    ```
 
-4. Open [http://localhost:8080](http://localhost:8080) and upload an image.
+4. Start the frontend in another terminal:
 
-To build a runnable JAR:
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+
+5. Open [http://localhost:5173](http://localhost:5173). The Vite development server proxies `/api` requests to the backend at `http://localhost:8080`.
+
+Build the frontend with `npm run build` from `frontend`; generated files are written to `frontend/dist`. The frontend build is not currently copied into the Spring Boot static resources automatically.
+
+To build a runnable backend JAR:
 
 ```bash
+cd backend
 ./mvnw clean package
 java -jar target/image-compressor-0.0.1-SNAPSHOT.jar
 ```
 
 ## Configuration
 
-The application reads these values from environment variables:
+The application reads configuration from environment variables. A root-level `.env` file is loaded by the backend when it is started from the `backend` directory.
 
 | Variable | Purpose |
 | --- | --- |
+| `DB_USERNAME` | PostgreSQL username |
+| `DB_PASSWORD` | PostgreSQL password |
+| `JWT_SECRET` | Secret used to sign authentication tokens |
 | `AWS_REGION` | AWS region used by the S3 client |
-| `AWS_S3_BUCKET` | S3 bucket configuration |
-| `DB_URL` | Database JDBC URL |
-| `DB_USERNAME` | Database username |
+| `AWS_S3_BUCKET` | S3 bucket used for saved images |
 
 AWS access credentials should be supplied using the standard AWS SDK credential chain, such as an AWS profile or `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. Do not commit credentials or local environment files.
 
 ## API
 
-### Compress an image
+Registration and login are public:
 
-`POST /images/process`
+- `POST /api/auth/register` — JSON body with `email` and `password`.
+- `POST /api/auth/login` — JSON body with `email` and `password`; returns an authentication token.
 
-Send a `multipart/form-data` request with:
+All image endpoints require `Authorization: Bearer <token>`:
 
-- `file` - the image to compress
-- `quality` - optional integer from 0 to 100; defaults to `75`
+- `POST /api/images/process` — multipart fields `file` and optional `quality` (0–100; defaults to `75`). Returns image bytes and size/result headers, including `X-Original-Retained`.
+- `POST /api/images/save` — multipart fields `file`, `originalSize`, and `quality`; saves a compressed JPEG.
+- `GET /api/images` — lists the authenticated user's saved-image metadata.
+- `GET /api/images/{imageId}/content` — streams a saved image.
+- `DELETE /api/images/{imageId}` — deletes a saved image and returns `204 No Content`.
 
-Example:
+The processing endpoint decodes formats supported by the installed Java ImageIO readers and normally returns JPEG output. If JPEG re-encoding would make the file larger, it returns the original instead. Unsupported or empty files are rejected.
+
+Example (replace `$TOKEN` with the token returned by login):
 
 ```bash
-curl -X POST http://localhost:8080/images/process \
+curl -X POST http://localhost:8080/api/images/process \
+  -H "Authorization: Bearer $TOKEN" \
   -F "file=@./photo.png" \
   -F "quality=75" \
-  -o photo-compressed.jpg
+  -o photo-processed
 ```
-
-The response contains the compressed JPEG bytes and uses an attachment download response. Unsupported or empty files are rejected.
 
 ## Testing
 
-Run the test suite with:
+Run backend tests from `backend`:
 
 ```bash
 ./mvnw test
 ```
 
+Run frontend tests from `frontend`:
+
+```bash
+npm test
+```
+
 ## Project structure
 
 ```text
-src/main/java/     Application, controllers, services, entities, and configuration
-src/main/resources/ Configuration and the static browser UI
-src/test/java/     Unit and web-layer tests
+backend/src/main/java/       Controllers, services, entities, and configuration
+backend/src/main/resources/  Backend configuration and static resources
+frontend/src/                React application and Tailwind styles
+frontend/src/test/           Frontend tests
 ```
 
 ## License
