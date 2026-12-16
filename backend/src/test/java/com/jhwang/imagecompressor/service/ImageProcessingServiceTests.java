@@ -144,6 +144,21 @@ class ImageProcessingServiceTests {
     }
 
     @Test
+    void rejectsImageFormatsOutsideTheSupportedList() throws IOException {
+        BufferedImage image = new BufferedImage(10, 10, BufferedImage.TYPE_BYTE_BINARY);
+        ByteArrayOutputStream source = new ByteArrayOutputStream();
+        assertTrue(ImageIO.write(image, "wbmp", source));
+        MockMultipartFile file = new MockMultipartFile(
+                "file", "test.wbmp", "image/vnd.wap.wbmp", source.toByteArray()
+        );
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> service(mock(ImageRepository.class), mock(S3StorageService.class)).process(file, 75));
+
+        assertEquals("File format is not supported. Use JPEG, PNG, GIF, BMP, or TIFF", exception.getMessage());
+    }
+
+    @Test
     void producesJPEGOutput() throws IOException {
         BufferedImage image = new BufferedImage(800, 600, BufferedImage.TYPE_INT_RGB);
         for (int y = 0; y < image.getHeight(); y++) {

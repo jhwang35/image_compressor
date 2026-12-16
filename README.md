@@ -5,7 +5,7 @@ An image-compression service with a Spring Boot REST API and a React/Vite browse
 ## Features
 
 - Register and sign in; protected API operations use bearer-token authentication.
-- Compress supported images with a quality setting from 0 to 100.
+- Compress JPEG, PNG, GIF, BMP, and TIFF images with a quality setting from 0 to 100.
 - Return the original file when JPEG re-encoding would not reduce its size.
 - Save compressed JPEGs to a personal gallery, preview them full-size, download them, or delete them.
 - Store saved-image content in AWS S3 and metadata in a relational database.
@@ -85,12 +85,12 @@ Registration and login are public:
 All image endpoints require `Authorization: Bearer <token>`:
 
 - `POST /api/images/process` — multipart fields `file` and optional `quality` (0–100; defaults to `75`). Returns image bytes and size/result headers, including `X-Original-Retained`.
-- `POST /api/images/save` — multipart fields `file`, `originalSize`, and `quality`; saves a compressed JPEG.
+- `POST /api/images/save` — multipart fields `file`, `originalSize`, and `quality`; saves the compressed image.
 - `GET /api/images` — lists the authenticated user's saved-image metadata.
 - `GET /api/images/{imageId}/content` — streams a saved image.
 - `DELETE /api/images/{imageId}` — deletes a saved image and returns `204 No Content`.
 
-The processing endpoint decodes formats supported by the installed Java ImageIO readers and normally returns JPEG output. If JPEG re-encoding would make the file larger, it returns the original instead. Unsupported or empty files are rejected.
+The processing endpoint accepts JPEG, PNG, GIF, BMP, and TIFF images, and normally returns JPEG output. If JPEG re-encoding would make the file larger, it returns the original instead. Unsupported or empty files are rejected.
 
 Example (replace `$TOKEN` with the token returned by login):
 

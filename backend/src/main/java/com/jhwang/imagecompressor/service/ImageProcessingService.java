@@ -22,12 +22,14 @@ import javax.imageio.stream.ImageOutputStream;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -35,6 +37,9 @@ import java.util.stream.Collectors;
 @Service
 public class ImageProcessingService {
     private static final long MAX_PIXELS = 40_000_000L;
+    private static final Set<String> SUPPORTED_IMAGE_FORMATS = Set.of(
+            "jpeg", "jpg", "png", "gif", "bmp", "tif", "tiff"
+    );
 
     private final ImageRepository imageRepository;
     private final UserRepository userRepository;
@@ -91,6 +96,8 @@ public class ImageProcessingService {
 
             ImageWriter writer = writers.next();
             try {
+                System.out.println("Read:  " + Arrays.toString(ImageIO.getReaderFormatNames()));
+                System.out.println("Write: " + Arrays.toString(ImageIO.getWriterFormatNames()));
                 ImageWriteParam param = writer.getDefaultWriteParam();
                 param.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
                 param.setCompressionQuality((float) quality / 100);
@@ -181,9 +188,7 @@ public class ImageProcessingService {
                 .orElseThrow(() -> new IllegalStateException("Authenticated user was not found"));
 
         byte[] imageData = file.getBytes();
-        if (ImageIO.read(new ByteArrayInputStream(imageData)) == null) {
-            throw new IllegalArgumentException("File is not a valid supported image");
-        }
+        readSafely(file);
 
         String fileName = file.getOriginalFilename();
         if (fileName == null || fileName.isBlank()) {
@@ -246,6 +251,12 @@ public class ImageProcessingService {
             ImageReader reader = readers.next();
             try {
                 reader.setInput(iis);
+                String format = reader.getFormatName().toLowerCase(Locale.ROOT);
+                if (!SUPPORTED_IMAGE_FORMATS.contains(format)) {
+                    throw new IllegalArgumentException(
+                            "File format is not supported. Use JPEG, PNG, GIF, BMP, or TIFF"
+                    );
+                }
                 long pixels = (long) reader.getWidth(0) * reader.getHeight(0);
                 if (pixels <= 0 || pixels > MAX_PIXELS) {
                     throw new IllegalArgumentException("Invalid or too large image dimensions");
