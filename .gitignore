@@ -35,3 +35,13 @@ build/
 # Environment variables
 .env
 .env.*
+
+# Node #
+node_modules/
+
+# Frontend build output
+frontend/dist/
+*.tsbuildinfo
+
+# Metals
+./metals
