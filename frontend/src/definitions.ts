@@ -2,6 +2,13 @@ import { z } from 'zod';
 
 const MAX_FILE_SIZE_BYTES = 15 * 1024 * 1024;
 
+export const SUPPORTED_IMAGE_MIME_TYPES = [
+  'image/jpeg',
+  'image/png',
+  'image/gif',
+  'image/bmp',
+  'image/tiff',
+] as const;
 
 export const loginRequestSchema = z.object({
   email: z.string().trim().email('Enter a valid email address.'),
@@ -26,6 +33,10 @@ export const imageProcessingRequestSchema = z.object({
   .refine(
       (file) => file.size <= MAX_FILE_SIZE_BYTES,
       'Image must be 15 MiB or smaller.',
+    )
+    .refine(
+      (file) => SUPPORTED_IMAGE_MIME_TYPES.some((type) => type === file.type),
+      'Supported image types are JPEG, PNG, GIF, BMP, and TIFF.',
     ),
   quality: z.number().int().min(0).max(100),
   

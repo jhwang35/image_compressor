@@ -1,6 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { processImage, saveImage } from '../api/images';
-import { imageProcessingRequestSchema } from '../definitions';
+import {
+  imageProcessingRequestSchema,
+  SUPPORTED_IMAGE_MIME_TYPES,
+} from '../definitions';
 import { formatFileSize } from '../lib/formatFileSize';
 
 interface ImageUploadPageProps {
@@ -155,7 +158,7 @@ function ImageUploadPage({
           </h1>
         </div>
         <button
-          className="mt-[6px] border-0 bg-transparent p-0 text-sm font-semibold text-[#687e4c] transition-transform duration-[120ms] active:scale-[0.97]"
+          className="mt-[6px] cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-[#687e4c] transition-transform duration-[120ms] active:scale-[0.97]"
           onClick={onSignOut}
           type="button"
         >
@@ -172,9 +175,9 @@ function ImageUploadPage({
           Image
         </label>
         <input
-          accept="image/*"
+          accept={SUPPORTED_IMAGE_MIME_TYPES.join(',')}
           disabled={isProcessing || isSaving}
-          className="w-full rounded-[9px] border border-dashed border-[#cbd1c2] bg-white p-3 text-[13px] text-[#697066] disabled:cursor-not-allowed"
+          className="w-full rounded-[9px] border border-dashed border-[#cbd1c2] bg-white p-3 text-[13px] text-[#697066] file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-[#687e4c] file:px-3 file:py-2 file:text-[13px] file:font-semibold file:text-white file:transition-[background,transform] file:duration-150 hover:file:-translate-y-px hover:file:bg-[#586d3e] active:file:scale-[0.97] disabled:cursor-not-allowed disabled:file:cursor-not-allowed disabled:file:opacity-60"
           id="image-file"
           name="file"
           onChange={(event) => {
@@ -185,6 +188,9 @@ function ImageUploadPage({
           }}
           type="file"
         />
+        <p className="m-0 text-xs text-[#7b8179]">
+          Supported formats: JPEG, PNG, GIF, BMP, and TIFF.
+        </p>
         {file && (
           <p className="m-0 break-words text-xs text-[#7b8179]">
             {file.name} · {formatFileSize(file.size)}
@@ -221,14 +227,14 @@ function ImageUploadPage({
         )}
 
         <button
-          className="mt-[3px] flex h-[51px] w-full items-center justify-center gap-[9px] rounded-[9px] border-0 bg-[#687e4c] text-sm font-semibold text-white shadow-[0_5px_12px_rgba(74,94,49,0.12)] transition-[background,transform] duration-150 hover:-translate-y-px hover:bg-[#586d3e] active:scale-[0.97] disabled:cursor-wait disabled:opacity-75"
+          className="mt-[3px] flex h-[51px] w-full items-center justify-center gap-[9px] rounded-[9px] border-0 bg-[#687e4c] text-sm font-semibold text-white shadow-[0_5px_12px_rgba(74,94,49,0.12)] transition-[background,transform] duration-150 hover:-translate-y-px hover:bg-[#586d3e] active:scale-[0.97] enabled:cursor-pointer disabled:cursor-wait disabled:opacity-75"
           disabled={isProcessing || isSaving}
           type="submit"
         >
           {isProcessing ? 'Compressing…' : 'Compress image'}
         </button>
         <button
-          className="min-h-[46px] rounded-[9px] border border-[#dfe3d8] bg-[#edf2e8] text-sm font-semibold text-[#586d3e] opacity-70 transition-[background-color,border-color,transform] duration-150 active:scale-[0.97] enabled:cursor-pointer enabled:opacity-100 enabled:bg-[#687e4c] enabled:text-white enabled:hover:border-[#586d3e] enabled:hover:bg-[#586d3e] disabled:cursor-not-allowed"
+          className="min-h-[46px] rounded-[9px] border border-[#dfe3d8] bg-[#edf2e8] text-sm font-semibold text-[#586d3e] opacity-70 transition-[background-color,border-color,transform] duration-150 enabled:active:scale-[0.97] enabled:cursor-pointer enabled:opacity-100 enabled:bg-[#687e4c] enabled:text-white enabled:hover:border-[#586d3e] enabled:hover:bg-[#586d3e] disabled:cursor-not-allowed"
           disabled={!processedImage || isProcessing || isSaving || isSaved}
           onClick={handleSave}
           type="button"

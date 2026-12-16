@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import ImageUploadPage from '../ui/ImageUploadPage';
@@ -185,6 +185,36 @@ describe('image upload page', () => {
     expect(fetchMock).not.toHaveBeenCalled();
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Choose an image file.',
+    );
+  });
+
+  it('rejects image types outside the supported list before submitting', async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    render(
+      <ImageUploadPage
+        email="person@example.com"
+        onSignOut={vi.fn()}
+        token="Bearer test-token"
+      />,
+    );
+
+    const input = screen.getByLabelText('Image');
+    expect(input).toHaveAttribute(
+      'accept',
+      'image/jpeg,image/png,image/gif,image/bmp,image/tiff',
+    );
+    fireEvent.change(input, {
+      target: {
+        files: [new File(['image'], 'photo.webp', { type: 'image/webp' })],
+      },
+    });
+    await user.click(screen.getByRole('button', { name: 'Compress image' }));
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Supported image types are JPEG, PNG, GIF, BMP, and TIFF.',
     );
   });
 });

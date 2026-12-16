@@ -192,7 +192,7 @@ function RegistrationPage() {
         )}
 
         <button
-          className="mt-[3px] flex h-[51px] items-center justify-center gap-[9px] rounded-[9px] border-0 bg-[#687e4c] text-sm font-semibold text-white shadow-[0_5px_12px_rgba(74,94,49,0.12)] transition-[background,transform] duration-150 hover:-translate-y-px hover:bg-[#586d3e] active:scale-[0.97] disabled:cursor-wait disabled:opacity-75"
+          className="mt-[3px] flex h-[51px] items-center justify-center gap-[9px] rounded-[9px] border-0 bg-[#687e4c] text-sm font-semibold text-white shadow-[0_5px_12px_rgba(74,94,49,0.12)] transition-[background,transform] duration-150 hover:-translate-y-px hover:bg-[#586d3e] active:scale-[0.97] enabled:cursor-pointer disabled:cursor-wait disabled:opacity-75"
           disabled={isSubmitting}
           type="submit"
         >

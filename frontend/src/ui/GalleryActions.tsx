@@ -42,7 +42,7 @@ export function GalleryDeleteButton({
   return (
     <button
       aria-label={`Delete ${fileName}`}
-      className="group grid h-[34px] w-[34px] place-items-center rounded-lg border border-transparent bg-[rgba(186,82,82,0.1)] p-0 transition-[background-color,border-color,color,transform] duration-[140ms] active:scale-[0.97] hover:border-[rgba(178,52,52,0.22)] hover:bg-[rgba(186,82,82,0.18)] disabled:cursor-not-allowed disabled:opacity-55"
+      className="group grid h-[34px] w-[34px] place-items-center rounded-lg border border-transparent bg-[rgba(186,82,82,0.1)] p-0 transition-[background-color,border-color,color,transform] duration-[140ms] active:scale-[0.97] hover:border-[rgba(178,52,52,0.22)] hover:bg-[rgba(186,82,82,0.18)] enabled:cursor-pointer disabled:cursor-not-allowed disabled:opacity-55"
       disabled={!onDelete || isDeleting}
       onClick={onDelete}
       title={
