@@ -14,7 +14,7 @@ import java.time.Instant;
 @Service
 public class JwtService {
 
-    private static final Duration TOKEN_LIFETIME = Duration.ofMinutes(15);
+    private static final Duration TOKEN_LIFETIME = Duration.ofMinutes(60);
 
     private final JwtEncoder jwtEncoder;
 

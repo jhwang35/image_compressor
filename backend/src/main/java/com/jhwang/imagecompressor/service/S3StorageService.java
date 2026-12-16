@@ -5,6 +5,9 @@ import org.springframework.stereotype.Service;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
+import software.amazon.awssdk.services.s3.model.GetObjectRequest;
+import software.amazon.awssdk.core.ResponseInputStream;
+import software.amazon.awssdk.services.s3.model.GetObjectResponse;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
 @Service
@@ -30,6 +33,13 @@ public class S3StorageService {
 
     public void deleteImage(String key) {
         s3Client.deleteObject(DeleteObjectRequest.builder()
+                .bucket(bucketName)
+                .key(key)
+                .build());
+    }
+
+    public ResponseInputStream<GetObjectResponse> getImage(String key) {
+        return s3Client.getObject(GetObjectRequest.builder()
                 .bucket(bucketName)
                 .key(key)
                 .build());
