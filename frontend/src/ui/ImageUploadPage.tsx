@@ -5,6 +5,7 @@ import { formatFileSize } from '../lib/formatFileSize';
 
 interface ImageUploadPageProps {
   email: string;
+  onImageSaved?: () => void;
   onSignOut: () => void;
   token: string;
 }
@@ -16,10 +17,15 @@ interface ProcessedImage {
   originalSize: number;
   compressedSize: number;
   percentSaved: number;
+  originalRetained: boolean;
   quality: number;
 }
 
-function getCompressionSummary(percentSaved: number) {
+function getCompressionSummary(percentSaved: number, originalRetained: boolean) {
+  if (originalRetained) {
+    return 'Already optimized, select a lower quality';
+  }
+
   if (percentSaved === 0) {
     return 'No change in file size.';
   }
@@ -31,12 +37,20 @@ function getCompressionSummary(percentSaved: number) {
     : `File grew by ${percentChange}`;
 }
 
-function getFileName(fileName: string): string {
+function getFileName(fileName: string, originalRetained: boolean): string {
   const nameWithoutExtension = fileName.replace(/\.[^.]+$/, '') || 'image';
-  return `${nameWithoutExtension}-compressed.jpg`;
+  const extension = originalRetained
+    ? fileName.match(/\.[^.]+$/)?.[0] ?? ''
+    : '.jpg';
+  return `${nameWithoutExtension}-${originalRetained ? 'original' : 'compressed'}${extension}`;
 }
 
-function ImageUploadPage({ email, onSignOut, token }: ImageUploadPageProps) {
+function ImageUploadPage({
+  email,
+  onImageSaved,
+  onSignOut,
+  token,
+}: ImageUploadPageProps) {
   const [file, setFile] = useState<File | null>(null);
   const [quality, setQuality] = useState(75);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -86,7 +100,7 @@ function ImageUploadPage({ email, onSignOut, token }: ImageUploadPageProps) {
       setProcessedImage({
         ...result,
         downloadUrl: URL.createObjectURL(result.blob),
-        fileName: getFileName(request.data.file.name),
+        fileName: getFileName(request.data.file.name, result.originalRetained),
         quality: request.data.quality,
       });
     } catch (error) {
@@ -117,6 +131,7 @@ function ImageUploadPage({ email, onSignOut, token }: ImageUploadPageProps) {
         token,
       );
       setIsSaved(true);
+      onImageSaved?.();
     } catch (error) {
       setErrorMessage(
         error instanceof Error
@@ -129,25 +144,37 @@ function ImageUploadPage({ email, onSignOut, token }: ImageUploadPageProps) {
   }
 
   return (
-    <section className="upload-page" aria-labelledby="welcome-heading">
-      <header className="upload-header">
+    <section className="w-full" aria-labelledby="welcome-heading">
+      <header className="flex items-start justify-between gap-4">
         <div>
-          <h1 id="welcome-heading">Upload an image</h1>
+          <h1
+            className="m-0 font-display text-[clamp(32px,3.5vw,42px)] font-bold leading-[1.15] tracking-[-2px]"
+            id="welcome-heading"
+          >
+            Upload an image
+          </h1>
         </div>
-        <button className="text-button" onClick={onSignOut} type="button">
+        <button
+          className="mt-[6px] border-0 bg-transparent p-0 text-sm font-semibold text-[#687e4c] transition-transform duration-[120ms] active:scale-[0.97]"
+          onClick={onSignOut}
+          type="button"
+        >
           Sign out
         </button>
       </header>
 
-      <p className="form-description">
-        Signed in as <strong>{email}</strong>. Choose an image to compress.
+      <p className="mb-[33px] mt-[15px] text-[15px] leading-[1.7] text-[#7b8179]">
+        Signed in as <strong>{email}</strong>
       </p>
 
-      <form className="upload-form" noValidate onSubmit={handleSubmit}>
-        <label htmlFor="image-file">Image</label>
+      <form className="flex flex-col gap-2.5" noValidate onSubmit={handleSubmit}>
+        <label className="text-[13px] font-semibold text-[#3c433d]" htmlFor="image-file">
+          Image
+        </label>
         <input
           accept="image/*"
           disabled={isProcessing || isSaving}
+          className="w-full rounded-[9px] border border-dashed border-[#cbd1c2] bg-white p-3 text-[13px] text-[#697066] disabled:cursor-not-allowed"
           id="image-file"
           name="file"
           onChange={(event) => {
@@ -159,16 +186,21 @@ function ImageUploadPage({ email, onSignOut, token }: ImageUploadPageProps) {
           type="file"
         />
         {file && (
-          <p className="selected-file">
+          <p className="m-0 break-words text-xs text-[#7b8179]">
             {file.name} · {formatFileSize(file.size)}
           </p>
         )}
 
-        <div className="quality-heading">
-          <label htmlFor="quality">Compression quality</label>
-          <output htmlFor="quality">{quality}</output>
+        <div className="mt-3 flex items-center justify-between">
+          <label className="text-[13px] font-semibold text-[#3c433d]" htmlFor="quality">
+            Compression quality
+          </label>
+          <output className="text-[13px] font-bold text-[#687e4c]" htmlFor="quality">
+            {quality}
+          </output>
         </div>
         <input
+          className="w-full accent-[#687e4c]"
           disabled={isProcessing || isSaving}
           id="quality"
           max="100"
@@ -183,20 +215,20 @@ function ImageUploadPage({ email, onSignOut, token }: ImageUploadPageProps) {
           value={quality}
         />
         {errorMessage && (
-          <p className="error-message" role="alert">
+          <p className="my-1 flex items-start gap-2 text-[13px] leading-[1.5] text-[#aa4842]" role="alert">
             {errorMessage}
           </p>
         )}
 
         <button
-          className="submit-button"
+          className="mt-[3px] flex h-[51px] w-full items-center justify-center gap-[9px] rounded-[9px] border-0 bg-[#687e4c] text-sm font-semibold text-white shadow-[0_5px_12px_rgba(74,94,49,0.12)] transition-[background,transform] duration-150 hover:-translate-y-px hover:bg-[#586d3e] active:scale-[0.97] disabled:cursor-wait disabled:opacity-75"
           disabled={isProcessing || isSaving}
           type="submit"
         >
           {isProcessing ? 'Compressing…' : 'Compress image'}
         </button>
         <button
-          className="save-library-button"
+          className="min-h-[46px] rounded-[9px] border border-[#dfe3d8] bg-[#edf2e8] text-sm font-semibold text-[#586d3e] opacity-70 transition-[background-color,border-color,transform] duration-150 active:scale-[0.97] enabled:cursor-pointer enabled:opacity-100 enabled:bg-[#687e4c] enabled:text-white enabled:hover:border-[#586d3e] enabled:hover:bg-[#586d3e] disabled:cursor-not-allowed"
           disabled={!processedImage || isProcessing || isSaving || isSaved}
           onClick={handleSave}
           type="button"
@@ -208,28 +240,35 @@ function ImageUploadPage({ email, onSignOut, token }: ImageUploadPageProps) {
               ? 'Saved to library'
               : 'Save to library'}
         </button>
-        <p className="save-library-note" id="save-library-note">
+        <p className="m-0 -mt-1 text-center text-xs text-[#7b8179]" id="save-library-note">
           {isSaved
             ? 'Image saved to your library.'
-            : 'Compress an image to save it to your library.'}
+            : ''}
         </p>
       </form>
 
       {processedImage && (
-        <div className="upload-result" role="status">
+        <div className="mt-5 flex items-center justify-between gap-3 rounded-[10px] border border-[#e4e6df] bg-white p-[14px]" role="status">
           <div>
-            <p className="eyebrow">IMAGE READY</p>
-            <strong>{processedImage.fileName}</strong>
-            <p className="compression-sizes">
+            <p className="mb-[5px] text-[10px] font-bold tracking-[1.7px] text-[#879079]">
+              IMAGE READY
+            </p>
+            <strong className="break-words text-[13px] text-[#434a40]">
+              {processedImage.fileName}
+            </strong>
+            <p className="mt-[6px] text-xs text-[#7b8179]">
               Original: {formatFileSize(processedImage.originalSize)} ·
               Compressed: {formatFileSize(processedImage.compressedSize)}
             </p>
-            <p className="compression-summary">
-              {getCompressionSummary(processedImage.percentSaved)}
+            <p className="mt-[6px] text-xs font-semibold text-[#586d3e]">
+              {getCompressionSummary(
+                processedImage.percentSaved,
+                processedImage.originalRetained,
+              )}
             </p>
           </div>
           <a
-            className="download-button"
+            className="shrink-0 rounded-[7px] bg-[#edf2e8] px-3 py-[9px] text-[13px] font-semibold text-[#586d3e] no-underline transition-transform duration-[120ms] active:scale-[0.97]"
             download={processedImage.fileName}
             href={processedImage.downloadUrl}
           >

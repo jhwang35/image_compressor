@@ -60,6 +60,46 @@ describe('image upload page', () => {
     expect(screen.getByText('Saved 40.0%')).toBeInTheDocument();
   });
 
+  it('explains when compression keeps the original image', async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      headers: new Headers({
+        'X-Original-Size': '5',
+        'X-Compressed-Size': '5',
+        'X-Percent-Saved': '0',
+        'X-Original-Retained': 'true',
+      }),
+      blob: async () => new Blob(['image'], { type: 'image/png' }),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    vi.stubGlobal('URL', {
+      createObjectURL: vi.fn(() => 'blob:original-image'),
+      revokeObjectURL: vi.fn(),
+    });
+    render(
+      <ImageUploadPage
+        email="person@example.com"
+        onSignOut={vi.fn()}
+        token="Bearer test-token"
+      />,
+    );
+
+    await user.upload(
+      screen.getByLabelText('Image'),
+      new File(['image'], 'photo.png', { type: 'image/png' }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Compress image' }));
+
+    expect(
+      await screen.findByText('Already optimized, select a lower quality'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Download' })).toHaveAttribute(
+      'download',
+      'photo-original.png',
+    );
+  });
+
   it('saves the compressed bytes with the compression metadata', async () => {
     const user = userEvent.setup();
     const compressedBlob = new Blob(['compressed-bytes'], {

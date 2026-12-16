@@ -4,7 +4,7 @@ const MAX_FILE_SIZE_BYTES = 15 * 1024 * 1024;
 
 
 export const loginRequestSchema = z.object({
-  username: z.string().trim().email('Enter a valid email address.'),
+  email: z.string().trim().email('Enter a valid email address.'),
   password: z.string().min(6, 'Password must be at least 6 characters.'),
 });
 
