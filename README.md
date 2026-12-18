@@ -15,7 +15,7 @@ An image-compression service with a Spring Boot REST API and a React/Vite browse
 
 - Java 21
 - Node.js and npm compatible with Vite 8
-- Docker Compose for the local PostgreSQL database
+- Docker Engine and Docker Compose
 - AWS credentials configured through the AWS SDK credential chain when S3 is used
 
 ## Getting started
@@ -61,6 +61,20 @@ cd backend
 java -jar target/image-compressor-0.0.1-SNAPSHOT.jar
 ```
 
+## Run the full stack with Docker Compose
+
+With the root `.env` file configured, build and start the frontend, backend, and PostgreSQL services:
+
+```bash
+docker compose up --build -d
+```
+
+Open [http://localhost:5173](http://localhost:5173). Nginx serves the frontend, proxies `/api` requests to Spring Boot, and serves the React app for client-side routes. PostgreSQL is available on `localhost:5432` for local database tools and is only bound to the host's loopback interface.
+
+Use `docker compose logs -f` to view service logs and `docker compose down` to stop the stack. The PostgreSQL volume is retained when the stack is stopped.
+
+For an EC2 host, set `FRONTEND_PORT=80` in the root `.env` file and configure the instance security group accordingly. Use an EC2 IAM role for S3 access rather than putting AWS credentials in the image. This Compose setup does not configure HTTPS; use a TLS-terminating load balancer or reverse proxy for public production traffic.
+
 ## Configuration
 
 The application reads configuration from environment variables. A root-level `.env` file is loaded by the backend when it is started from the `backend` directory.
@@ -72,6 +86,7 @@ The application reads configuration from environment variables. A root-level `.e
 | `JWT_SECRET` | Secret used to sign authentication tokens |
 | `AWS_REGION` | AWS region used by the S3 client |
 | `AWS_S3_BUCKET` | S3 bucket used for saved images |
+| `FRONTEND_PORT` | Host port for the frontend container; defaults to `5173` |
 
 AWS access credentials should be supplied using the standard AWS SDK credential chain, such as an AWS profile or `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. Do not commit credentials or local environment files.
 

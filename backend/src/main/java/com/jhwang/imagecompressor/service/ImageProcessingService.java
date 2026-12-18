@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.multipart.MultipartFile;
 import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
+import software.amazon.awssdk.services.s3.model.S3Exception;
 
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
@@ -157,6 +158,19 @@ public class ImageProcessingService {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND,
                     "Saved image content is missing from storage",
+                    exception
+            );
+        } catch (S3Exception exception) {
+            if (exception.statusCode() == HttpStatus.NOT_FOUND.value()) {
+                throw new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Saved image content is missing from storage",
+                        exception
+                );
+            }
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    "Unable to load saved image content",
                     exception
             );
         }

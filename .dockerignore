@@ -1,0 +1,8 @@
+.git
+.metals
+.env
+.env.*
+**/node_modules
+**/target
+frontend/dist
+frontend/*.tsbuildinfo

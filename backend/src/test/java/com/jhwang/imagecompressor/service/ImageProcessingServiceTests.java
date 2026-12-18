@@ -11,6 +11,7 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
+import software.amazon.awssdk.services.s3.model.S3Exception;
 
 import javax.imageio.ImageIO;
 import java.awt.Color;
@@ -82,6 +83,27 @@ class ImageProcessingServiceTests {
 
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
         assertEquals("Saved image content is missing from storage", exception.getReason());
+    }
+
+    @Test
+    void reportsBadGatewayForS3FailureWhenLoadingSavedImage() {
+        ImageRepository imageRepository = mock(ImageRepository.class);
+        S3StorageService s3StorageService = mock(S3StorageService.class);
+        User owner = new User("person@example.com", "encoded-password");
+        UUID id = UUID.randomUUID();
+        Image image = new Image("photo.jpg", "image/jpeg", 500, 300, 60,
+                "compressed/photo.jpg", owner);
+        when(imageRepository.findByIdAndUser_Email(id, owner.getEmail())).thenReturn(Optional.of(image));
+        when(s3StorageService.getImage(image.getS3Key())).thenThrow(S3Exception.builder()
+                .statusCode(503)
+                .message("S3 is unavailable")
+                .build());
+
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+                () -> service(imageRepository, s3StorageService).openSavedImage(id, owner.getEmail()));
+
+        assertEquals(HttpStatus.BAD_GATEWAY, exception.getStatusCode());
+        assertEquals("Unable to load saved image content", exception.getReason());
     }
 
     @Test
